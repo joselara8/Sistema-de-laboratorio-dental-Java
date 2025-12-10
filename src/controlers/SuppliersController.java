@@ -179,7 +179,7 @@ public class SuppliersController implements ActionListener, MouseListener, KeyLi
             views.txt_supplier_id.setEditable(false);
         } else if (e.getSource() == views.jLabelSuppliers) {
             if (rol.equals("ADMINISTRADOR")) {
-                views.jTabbedPane1.setSelectedIndex(3);
+                views.jTabbedPane1.setSelectedIndex(2);
                 //limpiar la tabla
                 cleanTable();
                 //lompiar campos

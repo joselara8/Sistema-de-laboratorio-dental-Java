@@ -157,7 +157,7 @@ public class CustomersController implements ActionListener, MouseListener, KeyLi
             views.btn_register_customer.setEnabled(false);
             views.txt_customer_id.setEditable(false);
         } else if (e.getSource() == views.jLabelCustomers) {
-            views.jTabbedPane1.setSelectedIndex(1);
+            views.jTabbedPane1.setSelectedIndex(0);
             //limpiar tabla
             cleanTable();
             //lompiar campos

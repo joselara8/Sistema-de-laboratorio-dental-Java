@@ -212,15 +212,15 @@ public void listAllPurchases() {
     @Override
     public void mouseClicked(MouseEvent e) {
         if (e.getSource() == views.jLabelPurchases) {
-            if (rol.equals("ADMINISTRADOR")) {
-                views.jTabbedPane1.setSelectedIndex(8);
+            if ("ADMINISTRADOR".equals(rol) || "AUXILIAR".equals(rol)) {
+                views.jTabbedPane1.setSelectedIndex(7);
                 cleanTable();
             } else {
                 views.jTabbedPane1.setEnabledAt(1, false);
                 JOptionPane.showMessageDialog(null, "No tienes acceso de administrador para esta vista");
             }
         } else if (e.getSource() == views.jLabelReports) {
-            views.jTabbedPane1.setSelectedIndex(5);
+            views.jTabbedPane1.setSelectedIndex(4);
             cleanTable();
             listAllPurchases();
         

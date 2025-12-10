@@ -145,7 +145,7 @@ public class CategoriesController implements ActionListener, MouseListener, KeyL
 
         }else if(e.getSource()==views.jLabelCategories){
             if(rol.equals("ADMINISTRADOR")){
-                views.jTabbedPane1.setSelectedIndex(4);
+                views.jTabbedPane1.setSelectedIndex(3);
                 cleanTable();
                 cleanFields();
                 listAllCategories();

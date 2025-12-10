@@ -12,6 +12,7 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import models.Customers;
 import models.CustomersDao;
+import static models.EmployeesDao.id_user;
 import static models.EmployeesDao.rol_user;
 import models.Products;
 import models.ProductsDao;
@@ -24,121 +25,152 @@ public class SalesController implements ActionListener, MouseListener, KeyListen
     private Sales sale;
     private SalesDao saleDao;
     private SystemView views;
+
     Products product = new Products();
     ProductsDao productDao = new ProductsDao();
 
     private int item = 0;
-    String rol = rol_user; // Esta variable debería venir del sistema de autenticación
-    int id_user; // Esta variable debería venir del sistema de autenticación
+    private String rol = rol_user;
+    private DefaultTableModel model = new DefaultTableModel();
+    private DefaultTableModel temp = new DefaultTableModel();
 
-    private DefaultTableModel model;
-    private DefaultTableModel temp;
-
+    // Constructor
     public SalesController(Sales sale, SalesDao saleDao, SystemView views) {
         this.sale = sale;
         this.saleDao = saleDao;
         this.views = views;
-        
-        // Inicializar modelos de tabla
-        this.model = new DefaultTableModel();
-        this.temp = new DefaultTableModel();
-        
-        // Agregar listeners a los componentes
-        addListeners();
-    }
 
-    private void addListeners() {
-        // Botones
-        views.btn_confirm_sale.addActionListener(this);
-        views.btn_new_sale.addActionListener(this);
-        views.btn_remove_sale.addActionListener(this);
-        views.btn_add_product_sale.addActionListener(this);
-        
-        // Campos de texto
+        // Registrar ActionListener
+        this.views.btn_add_product_sale.addActionListener(this);
+        this.views.btn_confirm_sale.addActionListener(this);
+        this.views.btn_remove_sale.addActionListener(this);
+        this.views.btn_new_sale.addActionListener(this);
+
+        // Registrar MouseListener
+        this.views.jLabelSales.addMouseListener(this);
+        this.views.jLabelReports.addMouseListener(this);
+
+        // Registrar KeyListener
         views.txt_sale_product_code.addKeyListener(this);
         views.txt_sale_customer_id.addKeyListener(this);
         views.txt_sale_quantity.addKeyListener(this);
-        
-        // Labels del menú
-        views.jLabelSales.addMouseListener(this);
-        views.jLabelReports.addMouseListener(this);
     }
 
-    @Override
-    public void keyTyped(KeyEvent e) {
-        // No implementado
-    }
-
+    // ---------------------------
+    //       KEY PRESSED
+    // ---------------------------
     @Override
     public void keyPressed(KeyEvent e) {
+
+        // OBTENER PRODUCTO POR CÓDIGO
         if (e.getSource() == views.txt_sale_product_code) {
             if (e.getKeyCode() == KeyEvent.VK_ENTER) {
                 if (!"".equals(views.txt_sale_product_code.getText())) {
+
                     int code = Integer.parseInt(views.txt_sale_product_code.getText());
                     product = productDao.searchCode(code);
+
                     if (product.getName() != null) {
+
                         views.txt_sale_product_name.setText(product.getName());
                         views.txt_sale_product_id.setText("" + product.getId());
                         views.txt_sale_stock.setText("" + product.getProduct_quantity());
                         views.txt_sale_price.setText("" + product.getUnit_price());
                         views.txt_sale_quantity.requestFocus();
+
                     } else {
                         JOptionPane.showMessageDialog(null, "No existe ningún producto con ese código");
                         cleanFieldsSales();
                         views.txt_sale_product_code.requestFocus();
                     }
+
                 } else {
                     JOptionPane.showMessageDialog(null, "Ingrese el código del producto a vender");
                 }
             }
-        } else if (e.getSource() == views.txt_sale_customer_id) {
+        }
+
+        // OBTENER CLIENTE POR ID
+        else if (e.getSource() == views.txt_sale_customer_id) {
             if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+
                 Customers customer = new Customers();
                 CustomersDao customerDao = new CustomersDao();
+
                 if (!"".equals(views.txt_sale_customer_id.getText())) {
+
                     int customer_id = Integer.parseInt(views.txt_sale_customer_id.getText());
                     customer = customerDao.searchCustomer(customer_id);
+
                     if (customer.getFull_name() != null) {
                         views.txt_sale_customer_name.setText("" + customer.getFull_name());
                     } else {
                         views.txt_sale_customer_id.setText("");
                         JOptionPane.showMessageDialog(null, "El cliente no existe");
                     }
+
                 }
+
             }
         }
     }
 
+    // ---------------------------
+    //       KEY RELEASED
+    // ---------------------------
     @Override
     public void keyReleased(KeyEvent e) {
+
         if (e.getSource() == views.txt_sale_quantity) {
+
             int quantity;
             double price = Double.parseDouble(views.txt_sale_price.getText());
+
             if (views.txt_sale_quantity.getText().equals("")) {
+
                 quantity = 1;
                 views.txt_sale_price.setText("" + price);
+
             } else {
+
                 quantity = Integer.parseInt(views.txt_sale_quantity.getText());
                 price = Double.parseDouble(views.txt_sale_price.getText());
                 views.txt_sale_subtotal.setText("" + quantity * price);
+
             }
         }
     }
 
+    @Override public void keyTyped(KeyEvent e) {}
+
+    // ---------------------------
+    //       ACTION PERFORMED
+    // ---------------------------
     @Override
     public void actionPerformed(ActionEvent e) {
+
+        // CONFIRMAR VENTA
         if (e.getSource() == views.btn_confirm_sale) {
             insertSale();
-        } else if (e.getSource() == views.btn_new_sale) {
+        }
+
+        // NUEVA VENTA
+        else if (e.getSource() == views.btn_new_sale) {
             cleanAllFieldsSales();
             cleanTableTemp();
-        } else if (e.getSource() == views.btn_remove_sale) {
+        }
+
+        // REMOVER FILA
+        else if (e.getSource() == views.btn_remove_sale) {
             model = (DefaultTableModel) views.sales_table.getModel();
             model.removeRow(views.sales_table.getSelectedRow());
             calculateSales();
             views.txt_sale_product_code.requestFocus();
-        } else if (e.getSource() == views.btn_add_product_sale) {
-            //Agregar productos a la tabla de ventas temporalmente
+        }
+
+        // AGREGAR PRODUCTO A LA TABLA
+        else if (e.getSource() == views.btn_add_product_sale) {
+
             int amount = Integer.parseInt(views.txt_sale_quantity.getText());
             String product_name = views.txt_sale_product_name.getText();
             double price = Double.parseDouble(views.txt_sale_price.getText());
@@ -148,11 +180,13 @@ public class SalesController implements ActionListener, MouseListener, KeyListen
             String full_name = views.txt_sale_customer_name.getText();
 
             if (stock >= amount) {
+
                 item = item + 1;
                 temp = (DefaultTableModel) views.sales_table.getModel();
 
+                // evitar duplicados
                 for (int i = 0; i < views.sales_table.getRowCount(); i++) {
-                    if (views.sales_table.getValueAt(i, 1).equals(views.txt_sale_product_name.getText())) {
+                    if (views.sales_table.getValueAt(i, 1).equals(product_name)) {
                         JOptionPane.showMessageDialog(null, "El producto ya esta registrado en la tabla de ventas");
                         return;
                     }
@@ -184,31 +218,35 @@ public class SalesController implements ActionListener, MouseListener, KeyListen
             } else {
                 JOptionPane.showMessageDialog(null, "Stock no disponible");
             }
-        } else {
-            JOptionPane.showMessageDialog(null, "Ingrese cantidad");
         }
     }
 
+    // ---------------------------
+    //       INSERTAR VENTA
+    // ---------------------------
     private void insertSale() {
+
         int customer_id = Integer.parseInt(views.txt_sale_customer_id.getText());
-        int employee_id = id_user;
+        int employee_id =id_user;
         double total = Double.parseDouble(views.txt_sale_total_to_pay.getText());
-        
+
         if (saleDao.registerSaleQuery(customer_id, employee_id, total)) {
+
             Products product = new Products();
             ProductsDao productDao = new ProductsDao();
+
             int sale_id = saleDao.saleId();
 
             for (int i = 0; i < views.sales_table.getRowCount(); i++) {
+
                 int product_id = Integer.parseInt(views.sales_table.getValueAt(i, 0).toString());
                 int sale_quantity = Integer.parseInt(views.sales_table.getValueAt(i, 2).toString());
                 double sale_price = Double.parseDouble(views.sales_table.getValueAt(i, 3).toString());
                 double sale_subtotal = sale_quantity * sale_price;
+
                 saleDao.registerSaleDetailQuery(product_id, sale_id, sale_quantity, sale_price, sale_subtotal);
 
-                //Traer la cantidad de productos
                 product = productDao.searchId(product_id);
-                //Obtener cantidad actual y restar la cantidad comprada
                 int amount = product.getProduct_quantity() - sale_quantity;
                 productDao.updateStockQuery(amount, product_id);
             }
@@ -219,15 +257,18 @@ public class SalesController implements ActionListener, MouseListener, KeyListen
         }
     }
 
-    //Listar todas las ventas
+    // ---------------------------
+    //      LISTAR TODAS LAS VENTAS
+    // ---------------------------
     public void listAllSales() {
+
         if (rol.equals("Administrador")) {
+
             List<Sales> list = saleDao.listAllSalesQuery();
             model = (DefaultTableModel) views.table_all_sales.getModel();
-            cleanTable(); // Limpiar tabla antes de agregar nuevos datos
-            
-            //Recorrer la lista
+
             Object[] row = new Object[5];
+
             for (int i = 0; i < list.size(); i++) {
                 row[0] = list.get(i).getId();
                 row[1] = list.get(i).getCustomer_name();
@@ -236,17 +277,25 @@ public class SalesController implements ActionListener, MouseListener, KeyListen
                 row[4] = list.get(i).getSale_date();
                 model.addRow(row);
             }
+
             views.table_all_sales.setModel(model);
         }
     }
 
+    // ---------------------------
+    //       MOUSE CLICKED
+    // ---------------------------
     @Override
     public void mouseClicked(MouseEvent e) {
+
         if (e.getSource() == views.jLabelSales) {
-            views.jTabbedPane1.setSelectedIndex(7);
-        } else if (e.getSource() == views.jLabelReports) {
+            views.jTabbedPane1.setSelectedIndex(2);
+        }
+
+        else if (e.getSource() == views.jLabelReports) {
+
             if (rol.equals("Administrador")) {
-                views.jTabbedPane1.setSelectedIndex(5);
+                views.jTabbedPane1.setSelectedIndex(7);
                 listAllSales();
             } else {
                 views.jTabbedPane1.setEnabledAt(7, false);
@@ -256,53 +305,46 @@ public class SalesController implements ActionListener, MouseListener, KeyListen
         }
     }
 
-    @Override
-    public void mousePressed(MouseEvent e) {
-        // No implementado
-    }
+    @Override public void mousePressed(MouseEvent e) {}
+    @Override public void mouseReleased(MouseEvent e) {}
+    @Override public void mouseEntered(MouseEvent e) {}
+    @Override public void mouseExited(MouseEvent e) {}
 
-    @Override
-    public void mouseReleased(MouseEvent e) {
-        // No implementado
-    }
-
-    @Override
-    public void mouseEntered(MouseEvent e) {
-        // No implementado
-    }
-
-    @Override
-    public void mouseExited(MouseEvent e) {
-        // No implementado
-    }
-
-    //Calcular total a pagar tabla de ventas
+    // ---------------------------
+    //      CALCULAR TOTAL
+    // ---------------------------
     private void calculateSales() {
+
         double total = 0.00;
         int numRow = views.sales_table.getRowCount();
+
         for (int i = 0; i < numRow; i++) {
-            total = total + Double.parseDouble(String.valueOf(views.sales_table.getValueAt(i, 4)));
+            total += Double.parseDouble(String.valueOf(views.sales_table.getValueAt(i, 4)));
         }
+
         views.txt_sale_total_to_pay.setText("" + total);
     }
 
-    //Limpiar tabla
+    // ---------------------------
+    //      LIMPIAR TABLAS
+    // ---------------------------
     public void cleanTable() {
         for (int i = 0; i < model.getRowCount(); i++) {
             model.removeRow(i);
-            i = i - 1;
+            i--;
         }
     }
 
-    //Limpiar tabla temporal
     public void cleanTableTemp() {
         for (int i = 0; i < temp.getRowCount(); i++) {
             temp.removeRow(i);
-            i = i - 1;
+            i--;
         }
     }
 
-    // Limpiar algunos campos
+    // ---------------------------
+    //      LIMPIAR CAMPOS
+    // ---------------------------
     public void cleanFieldsSales() {
         views.txt_sale_product_code.setText("");
         views.txt_sale_product_name.setText("");
@@ -313,7 +355,6 @@ public class SalesController implements ActionListener, MouseListener, KeyListen
         views.txt_sale_stock.setText("");
     }
 
-    //Limpiar todos los campos
     public void cleanAllFieldsSales() {
         views.txt_sale_product_code.setText("");
         views.txt_sale_product_name.setText("");

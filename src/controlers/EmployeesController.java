@@ -215,7 +215,7 @@ public class EmployeesController implements ActionListener, MouseListener, KeyLi
             views.btn_register_employee.setEnabled(false);
         }else if(e.getSource()==views.jLabelEmployes){
             if(rol.equals("ADMINISTRADOR")){
-                views.jTabbedPane1.setSelectedIndex(2);
+                views.jTabbedPane1.setSelectedIndex(1);
                 //limpiar la tabla
                 cleanTable();
                 //lompiar campos

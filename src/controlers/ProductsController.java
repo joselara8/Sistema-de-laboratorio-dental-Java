@@ -173,7 +173,7 @@ public class ProductsController implements ActionListener, MouseListener, KeyLis
             // Deshabilitar botón de registrar
             views.btn_register_product.setEnabled(false);
         }else if(e.getSource()==views.jLabelProducts){
-            views.jTabbedPane1.setSelectedIndex(0);
+            views.jTabbedPane1.setSelectedIndex(8);
             //limpiar tabla
             cleanTable();
             //lompiar campos

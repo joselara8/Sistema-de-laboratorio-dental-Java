@@ -48,7 +48,7 @@ public class SettingsController  implements MouseListener{
     @Override
     public void mouseClicked(MouseEvent e) {
         if (e.getSource() == views.jLabelSettings) {
-            views.jTabbedPane1.setSelectedIndex(6);
+            views.jTabbedPane1.setSelectedIndex(5);
             
         
     }
@@ -103,7 +103,7 @@ public class SettingsController  implements MouseListener{
         }else if(e.getSource()==views.jLabelSuppliers){
         views.jPanelSuppliers.setBackground(new Color(18,45,61));
         }else if(e.getSource()==views.jLabelSales){
-        views.jPanelSales.setBackground(new Color(152,202,63));
+        views.jPanelSales.setBackground(new Color(18,45,61));
     }
     }
 }
